@@ -1,0 +1,264 @@
+{{ 'section-reviews.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="reviews"
+  class="sec revband"
+  data-scene="1"
+  aria-labelledby="ReviewsHeading-{{ section.id }}"
+>
+  <h2 id="ReviewsHeading-{{ section.id }}" class="visually-hidden">
+    {{ section.settings.accessibility_heading | default: section.settings.kicker | default: 'Customer reviews' | escape }}
+  </h2>
+
+  <div class="wrap">
+    <div class="revhead rv">
+      {%- if section.settings.kicker != blank -%}
+        <span class="kicker">{{ section.settings.kicker | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.summary_text != blank or section.settings.summary_rating != blank -%}
+        <span class="agg">
+          {%- if section.settings.show_summary_stars -%}
+            <span class="st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          {%- endif -%}
+          {%- if section.settings.summary_rating != blank -%}
+            <b>{{ section.settings.summary_rating | escape }}</b>
+          {%- endif -%}
+          {%- if section.settings.summary_text != blank -%}
+            <span>{{ section.settings.summary_text | escape }}</span>
+          {%- endif -%}
+        </span>
+      {%- endif -%}
+
+      {%- if section.settings.secondary_summary_text != blank -%}
+        <span class="agg">{{ section.settings.secondary_summary_text }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div
+    class="revrail rv"
+    aria-label="{{ section.settings.rail_aria_label | default: 'Customer reviews' | escape }}"
+  >
+    <div class="revtrack">
+      {%- for repeat in (1..2) -%}
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign review_product = block.settings.product
+              assign review_image = block.settings.customer_image
+              assign customer_name = block.settings.customer_name
+              assign customer_location = block.settings.customer_location
+              assign review_rating = block.settings.rating | default: 5
+              assign review_title = block.settings.review_title
+              assign review_body = block.settings.review_body
+              assign review_heading_id = 'ReviewsHeading-' | append: section.id | append: '-' | append: block.id
+
+              if repeat == 1
+                assign review_shopify_attributes = block.shopify_attributes
+              else
+                assign review_shopify_attributes = blank
+              endif
+            -%}
+            {% render 'review-card',
+              shopify_attributes: review_shopify_attributes,
+              heading_id: review_heading_id,
+              rating: review_rating,
+              review_title: review_title,
+              review_body: review_body,
+              customer_image: review_image,
+              verified_badge: block.settings.verified_badge,
+              customer_name: customer_name,
+              customer_location: customer_location,
+              product_title: review_product.title
+            %}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..5) -%}
+            {% render 'review-card',
+              rating: 5,
+              review_title: 'Works like a charm',
+              review_body: 'Add a customer quote here to highlight a real result, favorite scent, or product experience.',
+              verified_badge: true,
+              customer_name: 'Customer name',
+              customer_location: 'Customer location',
+              product_title: 'Product name'
+            %}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Reviews",
+  "tag": "section",
+  "class": "section-reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "accessibility_heading",
+      "label": "Accessibility heading",
+      "default": "Customer reviews"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Eyebrow",
+      "default": "That's what they said"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_summary_stars",
+      "label": "Show summary stars",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "summary_rating",
+      "label": "Summary rating",
+      "default": "4.8"
+    },
+    {
+      "type": "text",
+      "id": "summary_text",
+      "label": "Summary text",
+      "default": "from 8,000+ reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "secondary_summary_text",
+      "label": "Secondary summary text",
+      "default": "Loved by <strong>12 lakh+</strong> homes"
+    },
+    {
+      "type": "text",
+      "id": "rail_aria_label",
+      "label": "Rail accessibility label",
+      "default": "Customer reviews"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer name",
+          "default": "Anita"
+        },
+        {
+          "type": "text",
+          "id": "customer_location",
+          "label": "Customer location",
+          "default": "Mumbai"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "review_title",
+          "label": "Review title",
+          "default": "Works like a charm"
+        },
+        {
+          "type": "textarea",
+          "id": "review_body",
+          "label": "Review body",
+          "default": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better."
+        },
+        {
+          "type": "image_picker",
+          "id": "customer_image",
+          "label": "Customer image"
+        },
+        {
+          "type": "checkbox",
+          "id": "verified_badge",
+          "label": "Show verified badge",
+          "default": true
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product reference"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "customer_name": "Anita",
+            "customer_location": "Mumbai",
+            "rating": 5,
+            "review_title": "Works like a charm",
+            "review_body": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better.",
+            "verified_badge": true
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "customer_name": "Priya",
+            "customer_location": "Bengaluru",
+            "rating": 5,
+            "review_title": "Best dishwash ever",
+            "review_body": "Our old dishwash left my help with dry, cracked skin. That stopped completely after we switched.",
+            "verified_badge": true
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "customer_name": "Sunita",
+            "customer_location": "Delhi",
+            "rating": 5,
+            "review_title": "Great product, great packaging",
+            "review_body": "Very soft on hands with a lovely fragrance, and it feels good to be using far less plastic.",
+            "verified_badge": true
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "customer_name": "Rohit S.",
+            "customer_location": "Pune",
+            "rating": 5,
+            "review_title": "Dog friendly",
+            "review_body": "We switched because chemical floor cleaners were setting off my dog's allergies. No reactions since.",
+            "verified_badge": true
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "customer_name": "Verified buyer",
+            "customer_location": "Hyderabad",
+            "rating": 5,
+            "review_title": "Sparkling taps again",
+            "review_body": "Hard water had ruined our bathroom fittings. Two sprays and the scale wipes straight off, no scrubbing.",
+            "verified_badge": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

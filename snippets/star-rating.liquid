@@ -1,0 +1,13 @@
+{%- liquid
+  assign rating_value = rating | default: 5 | plus: 0
+  assign max_stars = max | default: 5 | plus: 0
+-%}
+<div class="st" aria-label="{{ rating_value }} out of {{ max_stars }} stars">
+  {%- for i in (1..max_stars) -%}
+    {%- if i <= rating_value -%}
+      &#9733;
+    {%- else -%}
+      &#9734;
+    {%- endif -%}
+  {%- endfor -%}
+</div>

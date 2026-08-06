@@ -1,0 +1,359 @@
+{{ 'section-hero.css' | asset_url | stylesheet_tag }}
+
+<section id="Hero-{{ section.id }}" class="hero" data-scene="1">
+  <div class="hero-grid">
+
+    {%- comment -%} DESKTOP BADGES (Sidebar) {%- endcomment -%}
+    <div class="badges glass-2" aria-label="Product promises">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'promise_badge' -%}
+          <div class="badge" {{ block.shopify_attributes }}>
+            <span class="bi">
+              {%- if block.settings.icon == 'leaf' -%}
+                {% render 'icon-leaf' %}
+              {%- elsif block.settings.icon == 'shield' -%}
+                {% render 'icon-shield' %}
+              {%- elsif block.settings.icon == 'zero' -%}
+                {% render 'icon-zero' %}
+              {%- else -%}
+                {% render 'icon-verified-check' %}
+              {%- endif -%}
+            </span>
+            <span>{{ block.settings.title | newline_to_br }}</span>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} HERO COPY {%- endcomment -%}
+    <div class="hero-copy">
+      <h1 class="d1 rv in">
+        {%- if section.settings.heading != blank -%}
+          {{ section.settings.heading | newline_to_br }}
+        {%- endif -%}
+        {%- if section.settings.heading_highlight != blank -%}
+          <br><span class="lime">{{ section.settings.heading_highlight | escape }}</span>
+        {%- endif -%}
+      </h1>
+      
+      <div class="rule rv rv-d1">
+        <i></i>
+        {% render 'icon-leaf-rule' %}
+        <i></i>
+      </div>
+      
+      {%- if section.settings.description != blank -%}
+        <p class="lede rv rv-d2">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+      
+      <div class="hero-cta rv rv-d3">
+        {%- if section.settings.btn_primary_label != blank -%}
+          <a class="btn btn-primary" href="{{ section.settings.btn_primary_link | default: '#shop' }}">
+            {{ section.settings.btn_primary_label | escape }}
+            {% render 'icon-arrow-right' %}
+          </a>
+        {%- endif -%}
+        
+        {%- if section.settings.btn_secondary_label != blank -%}
+          <a class="btn btn-ghost" href="{{ section.settings.btn_secondary_link | default: '#bundles' }}">
+            {{ section.settings.btn_secondary_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} MOBILE BADGES (Bottom of copy) {%- endcomment -%}
+      <div class="badgestrip rv rv-d4">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'promise_badge' -%}
+            <div class="glass-2" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon == 'leaf' -%}
+                {% render 'icon-leaf' %}
+              {%- elsif block.settings.icon == 'shield' -%}
+                {% render 'icon-shield' %}
+              {%- elsif block.settings.icon == 'zero' -%}
+                {% render 'icon-zero' %}
+              {%- else -%}
+                {% render 'icon-verified-check' %}
+              {%- endif -%}
+              {{ block.settings.mobile_title | default: block.settings.title | strip_newlines | escape }}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- comment -%} HERO STAGE / PRODUCTS {%- endcomment -%}
+    <div class="hero-prod" id="heroProd">
+      <div class="hstage" id="hstage">
+        {%- assign slide_index = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'hero_slide' -%}
+            {%- assign slide_index = slide_index | plus: 1 -%}
+            {%- assign slide_class = 'hslide hs' | append: slide_index -%}
+            {%- if slide_index == 1 -%}{%- assign slide_class = slide_class | append: ' on' -%}{%- endif -%}
+            
+            <div class="{{ slide_class }}" data-n="{{ slide_index }}" {{ block.shopify_attributes }}>
+              
+              {%- if block.settings.products_included != blank -%}
+                {%- assign product_letters = "a,b,c" | split: "," -%}
+                {%- for item in block.settings.products_included -%}
+                  {%- if item.featured_image != blank -%}
+                    {%- liquid
+                      assign shape_class = 'p-kbtl'
+                      if forloop.index == 2
+                        if slide_index == 2
+                          assign shape_class = 'p-kbtl'
+                        else
+                          assign shape_class = 'p-mbtl'
+                        endif
+                      elsif forloop.index == 1
+                        if slide_index > 1
+                          assign shape_class = 'p-tbtl'
+                        endif
+                      endif
+                    -%}
+                    <img src="{{ item.featured_image | image_url: width: 250 }}" 
+                         loading="eager" 
+                         width="{{ item.featured_image.width }}" 
+                         height="{{ item.featured_image.height }}" 
+                         class="hp {{ shape_class }} {{ product_letters[forloop.index0] }} d{{ forloop.index }}" 
+                         alt="{{ item.featured_image.alt | default: item.title | escape }}"
+                         style="object-fit: contain;">
+                  {%- endif -%}
+                {%- endfor -%}
+              {%- else -%}
+                {%- comment -%} ONBOARDING IMAGES {%- endcomment -%}
+                {%- if slide_index == 1 -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'hp p-kbtl a d1 placeholder-svg' }}
+                {%- elsif slide_index == 2 -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'hp p-tbtl a d1 placeholder-svg' }}
+                  {{ 'product-2' | placeholder_svg_tag: 'hp p-kbtl b d2 placeholder-svg' }}
+                {%- elsif slide_index == 3 -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'hp p-tbtl a d1 placeholder-svg' }}
+                  {{ 'product-2' | placeholder_svg_tag: 'hp p-mbtl b d2 placeholder-svg' }}
+                  {{ 'product-3' | placeholder_svg_tag: 'hp p-kbtl c d3 placeholder-svg' }}
+                {%- endif -%}
+              {%- endif -%}
+
+              <div class="glass-2 ptag">
+                <span class="lbl">{{ block.settings.title | escape }}</span>
+                <span class="val">
+                  <strong>
+                    {%- if block.settings.price != blank -%}
+                      {{ block.settings.price | escape }}
+                    {%- else -%}
+                      {{ 49900 | money }}
+                    {%- endif -%}
+                  </strong>
+                  {%- if block.settings.compare_price != blank -%}
+                    <s>{{ block.settings.compare_price | escape }}</s>
+                  {%- endif -%}
+                </span>
+                {%- if block.settings.savings_tag != blank -%}
+                  <span class="cut">{{ block.settings.savings_tag | escape }}</span>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      
+      <div class="hdots" id="hdots">
+        {%- assign dot_index = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'hero_slide' -%}
+            {%- assign dot_index = dot_index | plus: 1 -%}
+            <button type="button" class="{% if dot_index == 1 %}on{% endif %}" aria-label="Show {{ dot_index }} product(s)"></button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "tag": "section",
+  "class": "section-hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Clean\nThat"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted Word",
+      "default": "Lasts",
+      "info": "This word appears on the last line in the accent color."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "header",
+      "content": "Call to Action"
+    },
+    {
+      "type": "text",
+      "id": "btn_primary_label",
+      "label": "Primary Button Label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "btn_primary_link",
+      "label": "Primary Button Link"
+    },
+    {
+      "type": "text",
+      "id": "btn_secondary_label",
+      "label": "Secondary Button Label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "btn_secondary_link",
+      "label": "Secondary Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promise_badge",
+      "name": "Promise Badge",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "zero", "label": "Zero / Circle" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "textarea",
+          "id": "title",
+          "label": "Desktop Title (allows newlines)",
+          "default": "Plant\npowered"
+        },
+        {
+          "type": "text",
+          "id": "mobile_title",
+          "label": "Mobile Title (single line)",
+          "default": "Plant powered"
+        }
+      ]
+    },
+    {
+      "type": "hero_slide",
+      "name": "Hero Product Slide",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Slide Title",
+          "default": "Single bottle"
+        },
+        {
+          "type": "product_list",
+          "id": "products_included",
+          "label": "Products in this slide",
+          "info": "Images will be extracted and overlaid automatically."
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price",
+          "default": "₹200"
+        },
+        {
+          "type": "text",
+          "id": "compare_price",
+          "label": "Compare at Price",
+          "default": "₹299"
+        },
+        {
+          "type": "text",
+          "id": "savings_tag",
+          "label": "Savings Tag",
+          "default": "33% off"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero",
+      "blocks": [
+        {
+          "type": "promise_badge",
+          "settings": {
+            "icon": "leaf",
+            "title": "Plant\npowered",
+            "mobile_title": "Plant powered"
+          }
+        },
+        {
+          "type": "promise_badge",
+          "settings": {
+            "icon": "shield",
+            "title": "Safe for\nkids & pets",
+            "mobile_title": "Kids & pet safe"
+          }
+        },
+        {
+          "type": "promise_badge",
+          "settings": {
+            "icon": "zero",
+            "title": "Zero harsh\nchemicals",
+            "mobile_title": "Zero harsh chem"
+          }
+        },
+        {
+          "type": "hero_slide",
+          "settings": {
+            "title": "Single bottle",
+            "price": "₹200",
+            "compare_price": "₹299",
+            "savings_tag": "33% off"
+          }
+        },
+        {
+          "type": "hero_slide",
+          "settings": {
+            "title": "Any 2 products",
+            "price": "₹349",
+            "compare_price": "₹598",
+            "savings_tag": "Save ₹249"
+          }
+        },
+        {
+          "type": "hero_slide",
+          "settings": {
+            "title": "Any 3 products",
+            "price": "₹499",
+            "compare_price": "₹897",
+            "savings_tag": "Save ₹398"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

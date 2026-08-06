@@ -1,0 +1,38 @@
+/* 
+  Purelane Shopify Theme
+  Global Design Tokens
+*/
+
+:root {
+  /* Colors */
+  --ink: #17102b;
+  --deep: #241a3d;
+  --brand: #4b3a8f;
+  --brand-lt: #6b55b8;
+  --paper: #ece6f7;
+  --paper-2: rgba(236,230,247,.74);
+  --paper-3: rgba(236,230,247,.52);
+  --accent: #f0a03c;
+  --accent-2: #c9761d;
+  --surface: #faf7fd;
+
+  /* Glassmorphism Gradients & Shadows */
+  --g-bg: linear-gradient(158deg, rgba(236,230,247,.15), rgba(75,58,143,.20) 58%, rgba(23,16,43,.28));
+  --g-line: rgba(236,230,247,.22);
+  --g-shadow: 0 26px 74px rgba(18,12,34,.44);
+  --g-inset: inset 0 1px 0 rgba(255,255,255,.24);
+
+  /* Layout & Spacing */
+  --r: 26px;
+  --r-sm: 16px;
+  --maxw: 1180px;
+  --sec-y: 34px;
+  --sec-pad: clamp(26px, 3.4vw, 40px);
+
+  /* Animation */
+  --ease: cubic-bezier(.2,.7,.2,1);
+
+  /* Typography Scales (Base) */
+  --font-body-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading-family: 'Outfit', system-ui, sans-serif;
+}

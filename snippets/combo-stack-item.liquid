@@ -1,0 +1,29 @@
+{%- liquid
+  assign combo_product = product
+  assign combo_caption = caption
+-%}
+<span class="it">
+  {%- if combo_product != blank -%}
+    {%- if combo_product.featured_image != blank -%}
+      <img
+        class="pimg"
+        src="{{ combo_product.featured_image | image_url: width: 200 }}"
+        alt="{{ combo_product.featured_image.alt | default: combo_product.title | escape }}"
+        width="200"
+        height="{{ 200 | divided_by: combo_product.featured_image.aspect_ratio | round }}"
+        loading="lazy"
+      >
+    {%- else -%}
+      <span class="tile">{% render 'icon-leaf' %}</span>
+    {%- endif -%}
+
+    {%- if combo_caption != blank -%}
+      <span>{{ combo_caption | escape }}</span>
+    {%- elsif combo_product.title != blank -%}
+      <span>{{ combo_product.title | truncate: 28 | escape }}</span>
+    {%- endif -%}
+  {%- else -%}
+    <span class="tile">{% render 'icon-leaf' %}</span>
+    <span>{{ placeholder_label | default: 'Product' | escape }}</span>
+  {%- endif -%}
+</span>

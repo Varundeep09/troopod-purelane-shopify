@@ -1,0 +1,51 @@
+{%- liquid
+  assign review_heading_fallback = heading_fallback | default: 'Loved this product'
+  assign review_body_fallback = body_fallback | default: 'Add a customer quote here to help shoppers understand why this product stands out.'
+  assign review_customer_name = customer_name | default: 'Verified buyer'
+-%}
+<article
+  class="glass-2 rcard"
+  {% if shopify_attributes != blank %}{{ shopify_attributes }}{% endif %}
+  aria-label="{{ review_customer_name | escape }}"
+>
+  {% render 'star-rating', rating: rating, max: 5 %}
+
+  {%- if heading_id != blank -%}
+    <h5 id="{{ heading_id }}">
+      {{ review_title | default: review_heading_fallback | escape }}
+    </h5>
+  {%- else -%}
+    <h5>{{ review_title | default: review_heading_fallback | escape }}</h5>
+  {%- endif -%}
+
+  <p>{{ review_body | default: review_body_fallback | escape }}</p>
+
+  <div class="who"{% if heading_id != blank %} aria-labelledby="{{ heading_id }}"{% endif %}>
+    {%- if customer_image != blank -%}
+      {{
+        customer_image
+        | image_url: width: 48
+        | image_tag:
+          loading: 'lazy',
+          widths: '24, 48',
+          width: 24,
+          height: 24,
+          alt: review_customer_name
+      }}
+    {%- endif -%}
+
+    {%- if verified_badge -%}
+      {% render 'icon-verified-check' %}
+    {%- endif -%}
+
+    <b>{{ review_customer_name | escape }}</b>
+
+    {%- if customer_location != blank -%}
+      <span>&middot; {{ customer_location | escape }}</span>
+    {%- endif -%}
+
+    {%- if product_title != blank -%}
+      <span>&middot; {{ product_title | escape }}</span>
+    {%- endif -%}
+  </div>
+</article>

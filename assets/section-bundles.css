@@ -1,0 +1,165 @@
+/*
+  section-bundles.css
+  Extracted from purelane-homepage.html for the Bundles section only.
+*/
+
+.section-bundles .wrap > .glass.sec-pad {
+  margin-bottom: 16px;
+}
+
+.section-bundles .wrap > .glass.sec-pad .panel-head {
+  margin-bottom: 0;
+}
+
+.section-bundles .wrap > .glass.sec-pad .panel-head .d2 {
+  margin-top: 12px;
+}
+
+.section-bundles .wrap > .glass.sec-pad .panel-head .lede {
+  margin: 0 auto;
+}
+
+.section-bundles .tiers {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+
+.section-bundles .tier {
+  padding: 24px 22px;
+  transition: 0.4s var(--ease);
+}
+
+.section-bundles .tier:hover {
+  transform: translateY(-5px);
+}
+
+.section-bundles .tier.best {
+  border-color: rgba(201, 118, 29, 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(201, 118, 29, 0.24), var(--g-inset);
+}
+
+.section-bundles .tier .tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  background: rgba(201, 118, 29, 0.14);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: #4f7d10;
+}
+
+.section-bundles .tier .qty {
+  font-family: "Outfit", sans-serif;
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--surface);
+  letter-spacing: -0.03em;
+}
+
+.section-bundles .tier .qty small {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+  display: block;
+  margin-top: 6px;
+}
+
+.section-bundles .tier .price {
+  font-family: "Outfit", sans-serif;
+  font-weight: 700;
+  font-size: 27px;
+  color: var(--accent);
+  margin: 16px 0 4px;
+}
+
+.section-bundles .tier .price s {
+  font-size: 14px;
+  color: var(--paper-3);
+  font-weight: 500;
+  margin-left: 8px;
+}
+
+.section-bundles .tier .body-s {
+  font-size: 12px;
+}
+
+.section-bundles .tier ul {
+  list-style: none;
+  margin: 16px 0 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.section-bundles .tier li {
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--paper-2);
+}
+
+.section-bundles .tier li svg {
+  width: 14px;
+  height: 14px;
+  color: #4f7d10;
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+.section-bundles .tier .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.section-bundles .tierpix {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 78px;
+  margin: -4px 0 16px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.54), rgba(236, 230, 247, 0.34));
+  border: 1px solid rgba(75, 58, 143, 0.11);
+}
+
+.section-bundles .tierpix .pimg {
+  height: 62px;
+  filter: drop-shadow(0 5px 8px rgba(0, 74, 66, 0.13));
+}
+
+.section-bundles .tierpix.five .pimg {
+  height: 54px;
+}
+
+@media (min-width: 760px) {
+  .section-bundles .tiers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .section-bundles .tierpix {
+    height: 70px;
+  }
+
+  .section-bundles .tierpix .pimg {
+    height: 54px;
+  }
+
+  .section-bundles .tierpix.five .pimg {
+    height: 46px;
+  }
+
+  .section-bundles .tier .qty {
+    font-size: 44px;
+  }
+}

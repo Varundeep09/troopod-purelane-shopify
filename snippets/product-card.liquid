@@ -1,0 +1,93 @@
+{%- comment -%}
+  Renders a product card
+
+  Accepts:
+  - product: {Object} Product Liquid object (optional)
+  - animation_delay: {String} CSS class for animation delay (optional)
+  - show_rating: {Boolean} Show the product rating (optional)
+  - show_compare_price: {Boolean} Show compare at price (optional)
+  - show_add_to_cart: {Boolean} Show the quick add form (optional)
+
+  Usage:
+  {% render 'product-card', product: product, animation_delay: 'rv-d1', show_rating: true, show_compare_price: true, show_add_to_cart: true %}
+{%- endcomment -%}
+
+{%- liquid
+  assign animation_class = ''
+  if animation_delay != blank
+    assign animation_class = animation_delay
+  endif
+-%}
+
+<article class="glass card rv {{ animation_class }}">
+  {%- if product != blank -%}
+    <a href="{{ product.url }}" class="card-link" aria-label="{{ product.title | escape }}">
+      <div class="shot">
+        {%- if product.available == false -%}
+          <span class="pill pill--sold-out">Sold Out</span>
+        {%- elsif product.compare_at_price > product.price -%}
+          <span class="pill pill--sale">Sale</span>
+        {%- endif -%}
+        
+        {%- if product.featured_image != blank -%}
+          <span class="pimg" style="background-image: url('{{ product.featured_image | image_url: width: 500 }}');" role="img" aria-label="{{ product.featured_image.alt | default: product.title | escape }}"></span>
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'pimg placeholder-svg' }}
+        {%- endif -%}
+      </div>
+      
+      <h4 class="card-title">{{ product.title | escape }}</h4>
+      
+      {%- if show_rating and product.metafields.reviews.rating.value != blank -%}
+        <div class="rate">
+          <b>★ {{ product.metafields.reviews.rating.value.rating | round: 1 }}</b> · {{ product.metafields.reviews.rating_count }} reviews
+        </div>
+      {%- endif -%}
+      
+      <div class="pr">
+        <strong>{{ product.price | money_without_trailing_zeros }}</strong>
+        
+        {%- if show_compare_price and product.compare_at_price > product.price -%}
+          <s>{{ product.compare_at_price | money_without_trailing_zeros }}</s>
+          {%- assign saving_amount = product.compare_at_price | minus: product.price -%}
+          {%- assign saving_percent = saving_amount | times: 100.0 | divided_by: product.compare_at_price | round -%}
+          <em>{{ saving_percent }}% off</em>
+        {%- endif -%}
+      </div>
+    </a>
+    
+    {%- if show_add_to_cart -%}
+      {%- if product.available -%}
+        {%- form 'product', product, class: 'card-form' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <button type="submit" class="btn btn-ghost btn-sm btn-full">
+            <span>Add to cart</span>
+          </button>
+        {%- endform -%}
+      {%- else -%}
+        <button class="btn btn-ghost btn-sm btn-full" disabled>Sold out</button>
+      {%- endif -%}
+    {%- endif -%}
+    
+  {%- else -%}
+    
+    {%- comment -%} ONBOARDING STATE {%- endcomment -%}
+    <div class="shot">
+      {{ 'product-1' | placeholder_svg_tag: 'pimg placeholder-svg' }}
+    </div>
+    <h4 class="card-title">Example Product Title</h4>
+    
+    {%- if show_rating -%}
+      <div class="rate"><b>★ 5.0</b> · 12 reviews</div>
+    {%- endif -%}
+    
+    <div class="pr">
+      <strong>{{ 2000 | money }}</strong>
+    </div>
+    
+    {%- if show_add_to_cart -%}
+      <button class="btn btn-ghost btn-sm btn-full" disabled>Add to cart</button>
+    {%- endif -%}
+    
+  {%- endif -%}
+</article>

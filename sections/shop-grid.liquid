@@ -1,0 +1,151 @@
+{{ 'section-shop-grid.css' | asset_url | stylesheet_tag }}
+
+<section id="shop" class="sec" data-scene="3">
+  <div class="wrap">
+    
+    <div class="panel-head rv">
+      {%- if section.settings.eyebrow_text != blank -%}
+        <span class="kicker">{{ section.settings.eyebrow_text | escape }}</span>
+      {%- endif -%}
+      
+      {%- if section.settings.heading != blank -%}
+        <h2 class="d2">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      
+      <div class="rule">
+        <i></i>
+        {% render 'icon-leaf-rule' %}
+        <i></i>
+      </div>
+
+      {%- if section.settings.description != blank -%}
+        <p class="lede">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="shelf">
+      {%- assign collection = section.settings.collection -%}
+      
+      {%- if collection != blank and collection.products_count > 0 -%}
+        {%- for product in collection.products limit: section.settings.products_to_show -%}
+          {%- liquid
+             assign animation_delay = forloop.index0 | modulo: 4
+             assign delay_class = ''
+             if animation_delay > 0
+               assign delay_class = 'rv-d' | append: animation_delay
+             endif
+          -%}
+          
+          {% render 'product-card',
+            product: product,
+            animation_delay: delay_class,
+            show_rating: true,
+            show_compare_price: true,
+            show_add_to_cart: true
+          %}
+
+        {%- endfor -%}
+      {%- else -%}
+        
+        {%- comment -%} ONBOARDING STATE {%- endcomment -%}
+        {%- for i in (1..section.settings.products_to_show) -%}
+          {%- liquid
+             assign animation_delay = forloop.index0 | modulo: 4
+             assign delay_class = ''
+             if animation_delay > 0
+               assign delay_class = 'rv-d' | append: animation_delay
+             endif
+          -%}
+          
+          {% render 'product-card',
+            animation_delay: delay_class,
+            show_rating: true,
+            show_compare_price: true,
+            show_add_to_cart: true
+          %}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+    
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+      <div class="panel-foot rv">
+        <a href="{{ section.settings.button_link }}" class="btn btn-ghost">
+          {{ section.settings.button_label | escape }}
+          {% render 'icon-arrow-right' %}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop Grid",
+  "tag": "section",
+  "class": "section-shop-grid",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Eyebrow text",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by 30,000 homes"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "header",
+      "content": "Product Grid"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 2,
+      "default": 4,
+      "label": "Maximum products to show"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop Grid",
+      "settings": {
+        "products_to_show": 4
+      }
+    }
+  ]
+}
+{% endschema %}

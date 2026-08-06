@@ -1,0 +1,133 @@
+/*
+  section-reviews.css
+  Extracted from purelane-homepage.html for the Reviews section only.
+*/
+
+.section-reviews .revband {
+  padding: var(--sec-y) 0;
+}
+
+.section-reviews .revhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-reviews .revhead .agg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-2);
+}
+
+.section-reviews .revhead .agg b {
+  font-family: "Outfit", sans-serif;
+  font-size: 16px;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+
+.section-reviews .revhead .st {
+  color: #7a9c1e;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.section-reviews .revrail {
+  overflow: hidden;
+  position: relative;
+}
+
+.section-reviews .revtrack {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  animation: section-reviews-marq 52s linear infinite;
+}
+
+.section-reviews .revrail:hover .revtrack,
+.section-reviews .revrail:focus-within .revtrack {
+  animation-play-state: paused;
+}
+
+.section-reviews .rcard {
+  flex: 0 0 auto;
+  width: 284px;
+  padding: 15px 17px;
+  border-radius: 18px;
+}
+
+.section-reviews .rcard .st {
+  color: #7a9c1e;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  margin-bottom: 9px;
+}
+
+.section-reviews .rcard h5 {
+  font-family: "Outfit", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--surface);
+  margin-bottom: 7px;
+}
+
+.section-reviews .rcard p {
+  font-size: 12.6px;
+  color: var(--paper-2);
+  line-height: 1.52;
+  margin-bottom: 11px;
+}
+
+.section-reviews .rcard .who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-3);
+}
+
+.section-reviews .rcard .who b {
+  color: #01423b;
+  font-weight: 700;
+}
+
+.section-reviews .rcard .who svg {
+  width: 12px;
+  height: 12px;
+  color: #4f7d10;
+  flex: 0 0 auto;
+}
+
+@keyframes section-reviews-marq {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 760px) {
+  .section-reviews .rcard {
+    width: 250px;
+    padding: 13px 14px;
+  }
+
+  .section-reviews .revtrack {
+    animation-duration: 40s;
+  }
+}
