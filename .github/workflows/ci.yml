@@ -1,5 +1,11 @@
 name: CI
 on: [push]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
 jobs:
   lhci:
     name: Lighthouse
