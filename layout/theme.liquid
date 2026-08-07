@@ -63,17 +63,10 @@
       <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
 
-    <!-- PURELANE CUSTOM ASSETS -->
+    {%- comment -%} Purelane: Google Fonts preconnect only — CSS loaded per-section, not globally {%- endcomment -%}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    {{ 'purelane-variables.css' | asset_url | stylesheet_tag: preload: true }}
-    {{ 'purelane-base.css' | asset_url | stylesheet_tag: preload: true }}
-    {{ 'purelane-glass.css' | asset_url | stylesheet_tag: preload: true }}
-    
-    <script src="{{ 'purelane-interactions.js' | asset_url }}" defer="defer"></script>
-    <!-- END PURELANE CUSTOM ASSETS -->
 
     {{ content_for_header }}
 

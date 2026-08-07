@@ -1,4 +1,7 @@
 {{ 'section-best-selling-combos.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-variables.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-glass.css' | asset_url | stylesheet_tag }}
 <section
   id="combos"
   class="sec"
@@ -175,6 +178,8 @@
     {%- endif -%}
   </div>
 </section>
+
+<script src="{{ 'purelane-interactions.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {

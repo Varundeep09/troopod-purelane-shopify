@@ -1,4 +1,7 @@
 {{ 'section-reviews.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-variables.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-glass.css' | asset_url | stylesheet_tag }}
 
 <section
   id="reviews"
@@ -90,6 +93,8 @@
     </div>
   </div>
 </section>
+
+<script src="{{ 'purelane-interactions.js' | asset_url }}" defer="defer"></script>
 
 {% schema %}
 {
