@@ -1,66 +1,64 @@
 {{ 'section-bundles.css' | asset_url | stylesheet_tag }}
-
 <section id="bundles" class="sec" data-scene="3">
   <div class="wrap">
-    
     <div class="glass sec-pad rv panel-head-wrapper">
       <div class="panel-head panel-head--flush">
         {%- if section.settings.eyebrow_text != blank -%}
           <span class="kicker">{{ section.settings.eyebrow_text | escape }}</span>
         {%- endif -%}
-        
         {%- if section.settings.heading != blank -%}
           <h2 class="d2 panel-head__title">{{ section.settings.heading | escape }}</h2>
         {%- endif -%}
-        
         {%- if section.settings.description != blank -%}
           <p class="lede panel-head__desc">{{ section.settings.description | escape }}</p>
         {%- endif -%}
       </div>
     </div>
-    
+
     <div class="tiers">
       {%- for block in section.blocks -%}
         {%- liquid
-           assign animation_delay = forloop.index0 | modulo: 4
-           assign delay_class = ''
-           if animation_delay > 0
-             assign delay_class = 'rv-d' | append: animation_delay
-           endif
-           
-           assign is_highlighted = block.settings.highlight
-           assign highlight_class = ''
-           assign btn_class = 'btn-ghost'
-           if is_highlighted
-             assign highlight_class = 'best'
-             assign btn_class = 'btn-primary'
-           endif
-           
-           assign bundle_product = block.settings.bundle_product
-           assign btn_link = block.settings.btn_link | default: bundle_product.url | default: '#'
-           
-           assign product_count = block.settings.included_products.count | default: 3
-           assign tierpix_class = ''
-           if product_count > 3
-             assign tierpix_class = 'five'
-           endif
+          assign animation_delay = forloop.index0 | modulo: 4
+          assign delay_class = ''
+          if animation_delay > 0
+            assign delay_class = 'rv-d' | append: animation_delay
+          endif
+
+          assign is_highlighted = block.settings.highlight
+          assign highlight_class = ''
+          assign btn_class = 'btn-ghost'
+          if is_highlighted
+            assign highlight_class = 'best'
+            assign btn_class = 'btn-primary'
+          endif
+
+          assign bundle_product = block.settings.bundle_product
+          assign btn_link = block.settings.btn_link | default: bundle_product.url | default: '#'
+
+          assign product_count = block.settings.included_products.count | default: 3
+          assign tierpix_class = ''
+          if product_count > 3
+            assign tierpix_class = 'five'
+          endif
         -%}
-        
+
         <article class="glass tier {{ highlight_class }} rv {{ delay_class }}" {{ block.shopify_attributes }}>
           {%- if block.settings.tag != blank -%}
             <span class="tag">{{ block.settings.tag | escape }}</span>
           {%- endif -%}
-          
+
           <div class="tierpix {{ tierpix_class }}" aria-hidden="true">
             {%- if block.settings.included_products != blank -%}
               {%- for item in block.settings.included_products -%}
                 {%- if item.featured_image != blank -%}
-                  <img src="{{ item.featured_image | image_url: width: 120 }}" 
-                       loading="lazy" 
-                       width="{{ item.featured_image.width }}" 
-                       height="{{ item.featured_image.height }}" 
-                       class="pimg" 
-                       alt="{{ item.featured_image.alt | default: item.title | escape }}">
+                  <img
+                    src="{{ item.featured_image | image_url: width: 120 }}"
+                    loading="lazy"
+                    width="{{ item.featured_image.width }}"
+                    height="{{ item.featured_image.height }}"
+                    class="pimg"
+                    alt="{{ item.featured_image.alt | default: item.title | escape }}"
+                  >
                 {%- else -%}
                   <div class="pimg placeholder-svg-wrapper">
                     {{ 'product-' | append: forloop.index | placeholder_svg_tag: 'placeholder-svg' }}
@@ -68,7 +66,6 @@
                 {%- endif -%}
               {%- endfor -%}
             {%- else -%}
-              {%- comment -%} ONBOARDING STATE {%- endcomment -%}
               {%- for i in (1..product_count) -%}
                 <div class="pimg placeholder-svg-wrapper">
                   {{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}
@@ -76,34 +73,34 @@
               {%- endfor -%}
             {%- endif -%}
           </div>
-          
+
           <div class="qty">
             {{ block.settings.qty_number | escape }}
             <small>{{ block.settings.qty_label | escape }}</small>
           </div>
-          
+
           <div class="price">
             {%- if bundle_product != blank -%}
+              {%- comment -%} Live price from Shopify product — no hardcoded fallback {%- endcomment -%}
               {{ bundle_product.price | money_without_trailing_zeros }}
               {%- if bundle_product.compare_at_price > bundle_product.price -%}
                 <s>{{ bundle_product.compare_at_price | money_without_trailing_zeros }}</s>
               {%- endif -%}
-            {%- else -%}
-              {%- if block.settings.price != blank -%}
-                {{ block.settings.price | escape }}
-              {%- else -%}
-                {{ 49900 | money }}
-              {%- endif -%}
+            {%- elsif block.settings.price != blank -%}
+              {%- comment -%} Merchant text override — shown only when no product is picked {%- endcomment -%}
+              {{ block.settings.price | escape }}
               {%- if block.settings.compare_price != blank -%}
                 <s>{{ block.settings.compare_price | escape }}</s>
               {%- endif -%}
+            {%- else -%}
+              {%- comment -%} Nothing configured — render nothing, no hardcoded fallback {%- endcomment -%}
             {%- endif -%}
           </div>
-          
+
           {%- if block.settings.savings_label != blank -%}
             <p class="body-s tier-savings">{{ block.settings.savings_label | escape }}</p>
           {%- endif -%}
-          
+
           {%- if block.settings.bullet_points != blank -%}
             <ul>
               {%- assign bullets = block.settings.bullet_points | newline_to_br | split: '<br />' -%}
@@ -120,7 +117,7 @@
               {%- endfor -%}
             </ul>
           {%- endif -%}
-          
+
           <a class="btn {{ btn_class }}" href="{{ btn_link }}">
             {{ block.settings.btn_label | escape }}
             {%- if is_highlighted -%}
@@ -132,7 +129,6 @@
         </article>
       {%- endfor -%}
     </div>
-
   </div>
 </section>
 
@@ -142,28 +138,10 @@
   "tag": "section",
   "class": "section-bundles",
   "settings": [
-    {
-      "type": "header",
-      "content": "Section Header"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow_text",
-      "label": "Eyebrow text",
-      "default": "Build your bundle"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "One box. Every room."
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Description",
-      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
-    }
+    { "type": "header", "content": "Section Header" },
+    { "type": "text", "id": "eyebrow_text", "label": "Eyebrow text", "default": "Build your bundle" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "One box. Every room." },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way." }
   ],
   "blocks": [
     {
@@ -171,100 +149,23 @@
       "name": "Bundle Tier",
       "limit": 3,
       "settings": [
-        {
-          "type": "header",
-          "content": "Bundle Details"
-        },
-        {
-          "type": "product",
-          "id": "bundle_product",
-          "label": "Bundle Product",
-          "info": "Used for dynamic pricing and default button link."
-        },
-        {
-          "type": "text",
-          "id": "tag",
-          "label": "Top Badge/Tag",
-          "default": "Starter"
-        },
-        {
-          "type": "text",
-          "id": "qty_number",
-          "label": "Quantity Number",
-          "default": "2"
-        },
-        {
-          "type": "text",
-          "id": "qty_label",
-          "label": "Quantity Label",
-          "default": "Products"
-        },
-        {
-          "type": "header",
-          "content": "Imagery"
-        },
-        {
-          "type": "product_list",
-          "id": "included_products",
-          "label": "Included Products (for images)",
-          "info": "Provides the visual representation of products in the box."
-        },
-        {
-          "type": "header",
-          "content": "Pricing Override (if product empty)"
-        },
-        {
-          "type": "text",
-          "id": "price",
-          "label": "Price",
-          "default": "₹349"
-        },
-        {
-          "type": "text",
-          "id": "compare_price",
-          "label": "Compare at Price",
-          "default": "₹598"
-        },
-        {
-          "type": "text",
-          "id": "savings_label",
-          "label": "Savings Subtitle",
-          "default": "Flat ₹174 per product"
-        },
-        {
-          "type": "header",
-          "content": "Features"
-        },
-        {
-          "type": "textarea",
-          "id": "bullet_points",
-          "label": "Feature Bullet Points",
-          "info": "Enter one feature per line. Checkmarks are added automatically.",
-          "default": "Pick any two products\nFree shipping across India"
-        },
-        {
-          "type": "header",
-          "content": "Call to Action"
-        },
-        {
-          "type": "text",
-          "id": "btn_label",
-          "label": "Button Label",
-          "default": "Build this box"
-        },
-        {
-          "type": "url",
-          "id": "btn_link",
-          "label": "Button Link",
-          "info": "Overrides the Bundle Product link."
-        },
-        {
-          "type": "checkbox",
-          "id": "highlight",
-          "label": "Highlight this bundle",
-          "default": false,
-          "info": "Applies a prominent style and primary button."
-        }
+        { "type": "header", "content": "Bundle Details" },
+        { "type": "product", "id": "bundle_product", "label": "Bundle Product", "info": "When selected, price is read live from this product. Leave empty to use the price override below." },
+        { "type": "text", "id": "tag", "label": "Top Badge/Tag", "default": "Starter" },
+        { "type": "text", "id": "qty_number", "label": "Quantity Number", "default": "2" },
+        { "type": "text", "id": "qty_label", "label": "Quantity Label", "default": "Products" },
+        { "type": "header", "content": "Imagery" },
+        { "type": "product_list", "id": "included_products", "label": "Included Products (for images)", "info": "Provides the visual product images inside the bundle card." },
+        { "type": "header", "content": "Price Override (used only when no Bundle Product is selected above)" },
+        { "type": "text", "id": "price", "label": "Price", "default": "₹349" },
+        { "type": "text", "id": "compare_price", "label": "Compare at Price", "default": "₹598" },
+        { "type": "text", "id": "savings_label", "label": "Savings Subtitle", "default": "Flat ₹174 per product" },
+        { "type": "header", "content": "Features" },
+        { "type": "textarea", "id": "bullet_points", "label": "Feature Bullet Points", "info": "One feature per line. Checkmarks are added automatically.", "default": "Pick any two products\nFree shipping across India" },
+        { "type": "header", "content": "Call to Action" },
+        { "type": "text", "id": "btn_label", "label": "Button Label", "default": "Build this box" },
+        { "type": "url", "id": "btn_link", "label": "Button Link", "info": "Overrides the Bundle Product URL." },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight this bundle", "default": false, "info": "Applies a prominent style and primary button." }
       ]
     }
   ],
@@ -272,30 +173,9 @@
     {
       "name": "Bundles",
       "blocks": [
-        {
-          "type": "bundle",
-          "settings": {
-            "tag": "Starter",
-            "qty_number": "2",
-            "highlight": false
-          }
-        },
-        {
-          "type": "bundle",
-          "settings": {
-            "tag": "Most popular",
-            "qty_number": "3",
-            "highlight": true
-          }
-        },
-        {
-          "type": "bundle",
-          "settings": {
-            "tag": "Whole home",
-            "qty_number": "5",
-            "highlight": false
-          }
-        }
+        { "type": "bundle", "settings": { "tag": "Starter", "qty_number": "2", "highlight": false } },
+        { "type": "bundle", "settings": { "tag": "Most popular", "qty_number": "3", "highlight": true } },
+        { "type": "bundle", "settings": { "tag": "Whole home", "qty_number": "5", "highlight": false } }
       ]
     }
   ]

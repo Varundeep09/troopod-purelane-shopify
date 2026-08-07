@@ -1,5 +1,4 @@
 {{ 'section-best-selling-combos.css' | asset_url | stylesheet_tag }}
-
 <section
   id="combos"
   class="sec"
@@ -7,8 +6,6 @@
   aria-labelledby="bsc-heading-{{ section.id }}"
 >
   <div class="wrap">
-
-    {%- comment -%} ── Section header ── {%- endcomment -%}
     <div class="panel-head rv">
       {%- if section.settings.eyebrow != blank -%}
         <span class="kicker">{{ section.settings.eyebrow | escape }}</span>
@@ -28,7 +25,6 @@
       {%- endif -%}
     </div>
 
-    {%- comment -%} ── Combo rail ── {%- endcomment -%}
     <div
       class="comborail rv"
       role="list"
@@ -44,14 +40,40 @@
           assign p1_label = block.settings.product_1_label
           assign p2_label = block.settings.product_2_label
           assign p3_label = block.settings.product_3_label
+
+          comment
+            COMBO PRICING LOGIC
+            Combos represent multi-product bundles — there is no single Shopify
+            product that naturally holds a "combo price". The correct approach is:
+            1. If all three products are picked: sum their prices as the compare-at,
+               and use the merchant-entered bundle price as the offer price.
+            2. If only some products are picked: show live prices of those products summed.
+            3. No products: fall back to merchant text fields entirely.
+            The merchant-typed price field stays as the bundle offer price because
+            combo discounts are set by the merchant, not derivable from product data.
+          endcomment
+
+          assign combo_compare_total = 0
+          assign has_live_products = false
+          if p1 != blank
+            assign combo_compare_total = combo_compare_total | plus: p1.price
+            assign has_live_products = true
+          endif
+          if p2 != blank
+            assign combo_compare_total = combo_compare_total | plus: p2.price
+            assign has_live_products = true
+          endif
+          if p3 != blank
+            assign combo_compare_total = combo_compare_total | plus: p3.price
+            assign has_live_products = true
+          endif
         -%}
+
         <article
           class="glass combo{% if is_hero %} hero-combo{% endif %}"
           role="listitem"
           {{ block.shopify_attributes }}
         >
-
-          {%- comment -%} ── Tray (product images) ── {%- endcomment -%}
           <div class="tray">
             {%- if block.settings.savings_badge != blank -%}
               <span class="save">{{ block.settings.savings_badge | escape }}</span>
@@ -59,23 +81,18 @@
             {%- if has_flag -%}
               <span class="flag">{{ block.settings.flag_label | escape }}</span>
             {%- endif -%}
-
             <div class="stack" aria-hidden="true">
               {%- if p1 != blank -%}
                 {% render 'combo-stack-item', product: p1, caption: p1_label %}
               {%- endif -%}
-
               {%- if p2 != blank -%}
                 <span class="plus" aria-hidden="true">+</span>
                 {% render 'combo-stack-item', product: p2, caption: p2_label %}
               {%- endif -%}
-
               {%- if p3 != blank -%}
                 <span class="plus" aria-hidden="true">+</span>
                 {% render 'combo-stack-item', product: p3, caption: p3_label %}
               {%- endif -%}
-
-              {%- comment -%} Onboarding: no products assigned yet {%- endcomment -%}
               {%- if p1 == blank and p2 == blank and p3 == blank -%}
                 {%- for i in (1..3) -%}
                   {%- unless forloop.first -%}
@@ -87,7 +104,6 @@
             </div>
           </div>
 
-          {%- comment -%} ── Body ── {%- endcomment -%}
           <div class="body">
             {%- if block.settings.title != blank -%}
               <h3>{{ block.settings.title | escape }}</h3>
@@ -99,20 +115,31 @@
               <p class="inc">{{ block.settings.description | escape }}</p>
             {%- endif -%}
 
-            {%- comment -%} Pricing row {%- endcomment -%}
+            {%- comment -%}
+              PRICING OUTPUT:
+              - Bundle/offer price: always from merchant text field (it IS the discounted bundle price)
+              - Compare-at: live sum of picked product prices when available, else merchant text
+              - Saving label: merchant text (or auto-calculate if both prices available)
+            {%- endcomment -%}
             {%- liquid
               assign show_price         = block.settings.price != blank
-              assign show_compare_price = block.settings.compare_price != blank
+              assign show_compare_price = block.settings.compare_price != blank or has_live_products
               assign show_saving        = block.settings.saving_label != blank
             -%}
+
             {%- if show_price or show_compare_price -%}
               <div class="prow">
                 {%- if show_price -%}
                   <strong>{{ block.settings.price | escape }}</strong>
                 {%- endif -%}
-                {%- if show_compare_price -%}
+
+                {%- comment -%} Compare-at: live product sum preferred over manual text {%- endcomment -%}
+                {%- if has_live_products and combo_compare_total > 0 -%}
+                  <s>{{ combo_compare_total | money_without_trailing_zeros }}</s>
+                {%- elsif block.settings.compare_price != blank -%}
                   <s>{{ block.settings.compare_price | escape }}</s>
                 {%- endif -%}
+
                 {%- if show_saving -%}
                   <em>{{ block.settings.saving_label | escape }}</em>
                 {%- endif -%}
@@ -122,7 +149,6 @@
             {%- if block.settings.fine_print != blank -%}
               <div class="fine">{{ block.settings.fine_print | escape }}</div>
             {%- endif -%}
-
             {%- if block.settings.cta_label != blank -%}
               <a
                 href="{{ block.settings.cta_link | default: '#' }}"
@@ -133,12 +159,10 @@
               </a>
             {%- endif -%}
           </div>
-
         </article>
       {%- endfor -%}
     </div>
 
-    {%- comment -%} ── Swipe cue (mobile) ── {%- endcomment -%}
     {%- if section.settings.show_swipe_cue -%}
       <div class="swipecue" aria-hidden="true">
         {% render 'icon-arrow-right' %}
@@ -146,11 +170,9 @@
       </div>
     {%- endif -%}
 
-    {%- comment -%} ── Rail note ── {%- endcomment -%}
     {%- if section.settings.rail_note != blank -%}
       <p class="railnote">{{ section.settings.rail_note | escape }}</p>
     {%- endif -%}
-
   </div>
 </section>
 
@@ -160,188 +182,44 @@
   "tag": "section",
   "class": "section-best-selling-combos",
   "settings": [
-    {
-      "type": "header",
-      "content": "Section Header"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow text",
-      "default": "Pre-built to save you money"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Best selling combos"
-    },
-    {
-      "type": "textarea",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
-    },
-    {
-      "type": "header",
-      "content": "Footer"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_swipe_cue",
-      "label": "Show swipe cue",
-      "default": true
-    },
-    {
-      "type": "text",
-      "id": "swipe_cue_text",
-      "label": "Swipe cue text",
-      "default": "Swipe for more combos"
-    },
-    {
-      "type": "textarea",
-      "id": "rail_note",
-      "label": "Rail note",
-      "default": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay."
-    }
+    { "type": "header", "content": "Section Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Pre-built to save you money" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Best selling combos" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own." },
+    { "type": "header", "content": "Footer" },
+    { "type": "checkbox", "id": "show_swipe_cue", "label": "Show swipe cue", "default": true },
+    { "type": "text", "id": "swipe_cue_text", "label": "Swipe cue text", "default": "Swipe for more combos" },
+    { "type": "textarea", "id": "rail_note", "label": "Rail note", "default": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay." }
   ],
   "blocks": [
     {
       "type": "combo",
       "name": "Combo card",
       "settings": [
-        {
-          "type": "header",
-          "content": "Card labels"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Combo title",
-          "default": "Kitchen essentials"
-        },
-        {
-          "type": "text",
-          "id": "product_count_label",
-          "label": "Product count label",
-          "default": "3 products"
-        },
-        {
-          "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Everything for a sparkling kitchen, no need to pick separately."
-        },
-        {
-          "type": "text",
-          "id": "savings_badge",
-          "label": "Savings badge",
-          "info": "e.g. \"You save ₹398\"",
-          "default": "You save ₹398"
-        },
-        {
-          "type": "text",
-          "id": "flag_label",
-          "label": "Flag label (optional)",
-          "info": "e.g. \"Most popular\". Leave blank to hide.",
-          "default": ""
-        },
-        {
-          "type": "checkbox",
-          "id": "is_hero",
-          "label": "Highlight as hero combo",
-          "default": false,
-          "info": "Adds gold border and uses primary button style."
-        },
-        {
-          "type": "header",
-          "content": "Pricing"
-        },
-        {
-          "type": "text",
-          "id": "price",
-          "label": "Bundle price",
-          "default": "₹499"
-        },
-        {
-          "type": "text",
-          "id": "compare_price",
-          "label": "Compare at price",
-          "default": "₹897"
-        },
-        {
-          "type": "text",
-          "id": "saving_label",
-          "label": "Saving label",
-          "default": "Save ₹398"
-        },
-        {
-          "type": "text",
-          "id": "fine_print",
-          "label": "Fine print",
-          "default": "Inclusive of all taxes · COD available"
-        },
-        {
-          "type": "header",
-          "content": "Call to action"
-        },
-        {
-          "type": "text",
-          "id": "cta_label",
-          "label": "Button label",
-          "default": "Shop bundle"
-        },
-        {
-          "type": "url",
-          "id": "cta_link",
-          "label": "Button link"
-        },
-        {
-          "type": "header",
-          "content": "Product 1"
-        },
-        {
-          "type": "product",
-          "id": "product_1",
-          "label": "Product 1"
-        },
-        {
-          "type": "text",
-          "id": "product_1_label",
-          "label": "Product 1 caption",
-          "info": "Short benefit line shown under the image. Overrides product title.",
-          "default": "Cuts grease instantly"
-        },
-        {
-          "type": "header",
-          "content": "Product 2"
-        },
-        {
-          "type": "product",
-          "id": "product_2",
-          "label": "Product 2"
-        },
-        {
-          "type": "text",
-          "id": "product_2_label",
-          "label": "Product 2 caption",
-          "default": "Squeaky clean dishes"
-        },
-        {
-          "type": "header",
-          "content": "Product 3 (optional)"
-        },
-        {
-          "type": "product",
-          "id": "product_3",
-          "label": "Product 3"
-        },
-        {
-          "type": "text",
-          "id": "product_3_label",
-          "label": "Product 3 caption",
-          "default": "Melts hard water stains"
-        }
+        { "type": "header", "content": "Card labels" },
+        { "type": "text", "id": "title", "label": "Combo title", "default": "Kitchen essentials" },
+        { "type": "text", "id": "product_count_label", "label": "Product count label", "default": "3 products" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Everything for a sparkling kitchen, no need to pick separately." },
+        { "type": "text", "id": "savings_badge", "label": "Savings badge", "info": "e.g. \"You save ₹398\"", "default": "You save ₹398" },
+        { "type": "text", "id": "flag_label", "label": "Flag label (optional)", "info": "e.g. \"Most popular\". Leave blank to hide.", "default": "" },
+        { "type": "checkbox", "id": "is_hero", "label": "Highlight as hero combo", "default": false, "info": "Adds gold border and uses primary button style." },
+        { "type": "header", "content": "Pricing" },
+        { "type": "text", "id": "price", "label": "Bundle offer price", "default": "₹499", "info": "The discounted bundle price shown to customers." },
+        { "type": "text", "id": "compare_price", "label": "Compare-at override", "default": "₹897", "info": "Used only if no products are picked below. When products are selected, their price sum is used automatically." },
+        { "type": "text", "id": "saving_label", "label": "Saving label", "default": "Save ₹398" },
+        { "type": "text", "id": "fine_print", "label": "Fine print", "default": "Inclusive of all taxes · COD available" },
+        { "type": "header", "content": "Call to action" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop bundle" },
+        { "type": "url", "id": "cta_link", "label": "Button link" },
+        { "type": "header", "content": "Product 1" },
+        { "type": "product", "id": "product_1", "label": "Product 1" },
+        { "type": "text", "id": "product_1_label", "label": "Product 1 caption", "info": "Short benefit line shown under the image.", "default": "Cuts grease instantly" },
+        { "type": "header", "content": "Product 2" },
+        { "type": "product", "id": "product_2", "label": "Product 2" },
+        { "type": "text", "id": "product_2_label", "label": "Product 2 caption", "default": "Squeaky clean dishes" },
+        { "type": "header", "content": "Product 3 (optional)" },
+        { "type": "product", "id": "product_3", "label": "Product 3" },
+        { "type": "text", "id": "product_3_label", "label": "Product 3 caption", "default": "Melts hard water stains" }
       ]
     }
   ],
@@ -349,69 +227,11 @@
     {
       "name": "Best Selling Combos",
       "blocks": [
-        {
-          "type": "combo",
-          "settings": {
-            "title": "Kitchen essentials",
-            "product_count_label": "3 products",
-            "savings_badge": "You save ₹398",
-            "flag_label": "Most popular",
-            "price": "₹499",
-            "compare_price": "₹897",
-            "saving_label": "Save ₹398",
-            "cta_label": "Shop bundle"
-          }
-        },
-        {
-          "type": "combo",
-          "settings": {
-            "title": "Laundry care bundle",
-            "product_count_label": "3 products",
-            "savings_badge": "You save ₹448",
-            "price": "₹499",
-            "compare_price": "₹947",
-            "saving_label": "Save ₹448",
-            "cta_label": "Shop bundle"
-          }
-        },
-        {
-          "type": "combo",
-          "settings": {
-            "title": "Complete home bundle",
-            "product_count_label": "5 products",
-            "savings_badge": "Biggest saving",
-            "flag_label": "Best value",
-            "is_hero": true,
-            "price": "₹799",
-            "compare_price": "₹1,495",
-            "saving_label": "Save ₹696",
-            "cta_label": "Shop bundle"
-          }
-        },
-        {
-          "type": "combo",
-          "settings": {
-            "title": "Bathroom deep clean",
-            "product_count_label": "3 products",
-            "savings_badge": "You save ₹398",
-            "price": "₹499",
-            "compare_price": "₹897",
-            "saving_label": "Save ₹398",
-            "cta_label": "Shop bundle"
-          }
-        },
-        {
-          "type": "combo",
-          "settings": {
-            "title": "Hard water solution kit",
-            "product_count_label": "2 products",
-            "savings_badge": "You save ₹249",
-            "price": "₹349",
-            "compare_price": "₹598",
-            "saving_label": "Save ₹249",
-            "cta_label": "Shop bundle"
-          }
-        }
+        { "type": "combo", "settings": { "title": "Kitchen essentials", "product_count_label": "3 products", "savings_badge": "You save ₹398", "flag_label": "Most popular", "price": "₹499", "saving_label": "Save ₹398", "cta_label": "Shop bundle" } },
+        { "type": "combo", "settings": { "title": "Laundry care bundle", "product_count_label": "3 products", "savings_badge": "You save ₹448", "price": "₹499", "saving_label": "Save ₹448", "cta_label": "Shop bundle" } },
+        { "type": "combo", "settings": { "title": "Complete home bundle", "product_count_label": "5 products", "savings_badge": "Biggest saving", "flag_label": "Best value", "is_hero": true, "price": "₹799", "saving_label": "Save ₹696", "cta_label": "Shop bundle" } },
+        { "type": "combo", "settings": { "title": "Bathroom deep clean", "product_count_label": "3 products", "savings_badge": "You save ₹398", "price": "₹499", "saving_label": "Save ₹398", "cta_label": "Shop bundle" } },
+        { "type": "combo", "settings": { "title": "Hard water solution kit", "product_count_label": "2 products", "savings_badge": "You save ₹249", "price": "₹349", "saving_label": "Save ₹249", "cta_label": "Shop bundle" } }
       ]
     }
   ]

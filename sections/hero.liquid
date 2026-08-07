@@ -1,8 +1,6 @@
 {{ 'section-hero.css' | asset_url | stylesheet_tag }}
-
 <section id="Hero-{{ section.id }}" class="hero" data-scene="1">
   <div class="hero-grid">
-
     {%- comment -%} DESKTOP BADGES (Sidebar) {%- endcomment -%}
     <div class="badges glass-2" aria-label="Product promises">
       {%- for block in section.blocks -%}
@@ -35,17 +33,17 @@
           <br><span class="lime">{{ section.settings.heading_highlight | escape }}</span>
         {%- endif -%}
       </h1>
-      
+
       <div class="rule rv rv-d1">
         <i></i>
         {% render 'icon-leaf-rule' %}
         <i></i>
       </div>
-      
+
       {%- if section.settings.description != blank -%}
         <p class="lede rv rv-d2">{{ section.settings.description | escape }}</p>
       {%- endif -%}
-      
+
       <div class="hero-cta rv rv-d3">
         {%- if section.settings.btn_primary_label != blank -%}
           <a class="btn btn-primary" href="{{ section.settings.btn_primary_link | default: '#shop' }}">
@@ -53,7 +51,6 @@
             {% render 'icon-arrow-right' %}
           </a>
         {%- endif -%}
-        
         {%- if section.settings.btn_secondary_label != blank -%}
           <a class="btn btn-ghost" href="{{ section.settings.btn_secondary_link | default: '#bundles' }}">
             {{ section.settings.btn_secondary_label | escape }}
@@ -61,7 +58,7 @@
         {%- endif -%}
       </div>
 
-      {%- comment -%} MOBILE BADGES (Bottom of copy) {%- endcomment -%}
+      {%- comment -%} MOBILE BADGES {%- endcomment -%}
       <div class="badgestrip rv rv-d4">
         {%- for block in section.blocks -%}
           {%- if block.type == 'promise_badge' -%}
@@ -91,12 +88,20 @@
             {%- assign slide_index = slide_index | plus: 1 -%}
             {%- assign slide_class = 'hslide hs' | append: slide_index -%}
             {%- if slide_index == 1 -%}{%- assign slide_class = slide_class | append: ' on' -%}{%- endif -%}
-            
+
+            {%- comment -%}
+              PRICING — priority:
+              1. First product in product_list → live product.price | money
+              2. Merchant-typed price text field → escape output
+              3. Nothing → render nothing (no hardcoded fallback)
+            {%- endcomment -%}
+            {%- assign slide_products = block.settings.products_included -%}
+            {%- assign first_product = slide_products | first -%}
+
             <div class="{{ slide_class }}" data-n="{{ slide_index }}" {{ block.shopify_attributes }}>
-              
-              {%- if block.settings.products_included != blank -%}
+              {%- if slide_products != blank -%}
                 {%- assign product_letters = "a,b,c" | split: "," -%}
-                {%- for item in block.settings.products_included -%}
+                {%- for item in slide_products -%}
                   {%- if item.featured_image != blank -%}
                     {%- liquid
                       assign shape_class = 'p-kbtl'
@@ -112,17 +117,18 @@
                         endif
                       endif
                     -%}
-                    <img src="{{ item.featured_image | image_url: width: 250 }}" 
-                         loading="eager" 
-                         width="{{ item.featured_image.width }}" 
-                         height="{{ item.featured_image.height }}" 
-                         class="hp {{ shape_class }} {{ product_letters[forloop.index0] }} d{{ forloop.index }}" 
-                         alt="{{ item.featured_image.alt | default: item.title | escape }}"
-                         style="object-fit: contain;">
+                    <img
+                      src="{{ item.featured_image | image_url: width: 250 }}"
+                      loading="eager"
+                      width="{{ item.featured_image.width }}"
+                      height="{{ item.featured_image.height }}"
+                      class="hp {{ shape_class }} {{ product_letters[forloop.index0] }} d{{ forloop.index }}"
+                      alt="{{ item.featured_image.alt | default: item.title | escape }}"
+                      style="object-fit: contain;"
+                    >
                   {%- endif -%}
                 {%- endfor -%}
               {%- else -%}
-                {%- comment -%} ONBOARDING IMAGES {%- endcomment -%}
                 {%- if slide_index == 1 -%}
                   {{ 'product-1' | placeholder_svg_tag: 'hp p-kbtl a d1 placeholder-svg' }}
                 {%- elsif slide_index == 2 -%}
@@ -139,17 +145,25 @@
                 <span class="lbl">{{ block.settings.title | escape }}</span>
                 <span class="val">
                   <strong>
-                    {%- if block.settings.price != blank -%}
+                    {%- if first_product != blank -%}
+                      {{ first_product.price | money_without_trailing_zeros }}
+                    {%- elsif block.settings.price != blank -%}
                       {{ block.settings.price | escape }}
-                    {%- else -%}
-                      {{ 49900 | money }}
                     {%- endif -%}
                   </strong>
-                  {%- if block.settings.compare_price != blank -%}
+                  {%- if first_product != blank -%}
+                    {%- if first_product.compare_at_price > first_product.price -%}
+                      <s>{{ first_product.compare_at_price | money_without_trailing_zeros }}</s>
+                    {%- endif -%}
+                  {%- elsif block.settings.compare_price != blank -%}
                     <s>{{ block.settings.compare_price | escape }}</s>
                   {%- endif -%}
                 </span>
-                {%- if block.settings.savings_tag != blank -%}
+                {%- if first_product != blank and first_product.compare_at_price > first_product.price -%}
+                  {%- assign hero_saving = first_product.compare_at_price | minus: first_product.price -%}
+                  {%- assign hero_pct = hero_saving | times: 100.0 | divided_by: first_product.compare_at_price | round -%}
+                  <span class="cut">{{ hero_pct }}% off</span>
+                {%- elsif block.settings.savings_tag != blank -%}
                   <span class="cut">{{ block.settings.savings_tag | escape }}</span>
                 {%- endif -%}
               </div>
@@ -157,7 +171,7 @@
           {%- endif -%}
         {%- endfor -%}
       </div>
-      
+
       <div class="hdots" id="hdots">
         {%- assign dot_index = 0 -%}
         {%- for block in section.blocks -%}
@@ -168,7 +182,6 @@
         {%- endfor -%}
       </div>
     </div>
-
   </div>
 </section>
 
@@ -178,55 +191,15 @@
   "tag": "section",
   "class": "section-hero",
   "settings": [
-    {
-      "type": "header",
-      "content": "Typography"
-    },
-    {
-      "type": "textarea",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Clean\nThat"
-    },
-    {
-      "type": "text",
-      "id": "heading_highlight",
-      "label": "Highlighted Word",
-      "default": "Lasts",
-      "info": "This word appears on the last line in the accent color."
-    },
-    {
-      "type": "textarea",
-      "id": "description",
-      "label": "Description",
-      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
-    },
-    {
-      "type": "header",
-      "content": "Call to Action"
-    },
-    {
-      "type": "text",
-      "id": "btn_primary_label",
-      "label": "Primary Button Label",
-      "default": "Shop now"
-    },
-    {
-      "type": "url",
-      "id": "btn_primary_link",
-      "label": "Primary Button Link"
-    },
-    {
-      "type": "text",
-      "id": "btn_secondary_label",
-      "label": "Secondary Button Label",
-      "default": "How it works"
-    },
-    {
-      "type": "url",
-      "id": "btn_secondary_link",
-      "label": "Secondary Button Link"
-    }
+    { "type": "header", "content": "Typography" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Clean\nThat" },
+    { "type": "text", "id": "heading_highlight", "label": "Highlighted Word", "default": "Lasts", "info": "Appears on the last line in the accent colour." },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it." },
+    { "type": "header", "content": "Call to Action" },
+    { "type": "text", "id": "btn_primary_label", "label": "Primary Button Label", "default": "Shop now" },
+    { "type": "url", "id": "btn_primary_link", "label": "Primary Button Link" },
+    { "type": "text", "id": "btn_secondary_label", "label": "Secondary Button Label", "default": "How it works" },
+    { "type": "url", "id": "btn_secondary_link", "label": "Secondary Button Link" }
   ],
   "blocks": [
     {
@@ -234,29 +207,9 @@
       "name": "Promise Badge",
       "limit": 3,
       "settings": [
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "leaf", "label": "Leaf" },
-            { "value": "shield", "label": "Shield" },
-            { "value": "zero", "label": "Zero / Circle" }
-          ],
-          "default": "leaf"
-        },
-        {
-          "type": "textarea",
-          "id": "title",
-          "label": "Desktop Title (allows newlines)",
-          "default": "Plant\npowered"
-        },
-        {
-          "type": "text",
-          "id": "mobile_title",
-          "label": "Mobile Title (single line)",
-          "default": "Plant powered"
-        }
+        { "type": "select", "id": "icon", "label": "Icon", "options": [{ "value": "leaf", "label": "Leaf" }, { "value": "shield", "label": "Shield" }, { "value": "zero", "label": "Zero / Circle" }], "default": "leaf" },
+        { "type": "textarea", "id": "title", "label": "Desktop Title (allows newlines)", "default": "Plant\npowered" },
+        { "type": "text", "id": "mobile_title", "label": "Mobile Title (single line)", "default": "Plant powered" }
       ]
     },
     {
@@ -264,36 +217,12 @@
       "name": "Hero Product Slide",
       "limit": 3,
       "settings": [
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Slide Title",
-          "default": "Single bottle"
-        },
-        {
-          "type": "product_list",
-          "id": "products_included",
-          "label": "Products in this slide",
-          "info": "Images will be extracted and overlaid automatically."
-        },
-        {
-          "type": "text",
-          "id": "price",
-          "label": "Price",
-          "default": "₹200"
-        },
-        {
-          "type": "text",
-          "id": "compare_price",
-          "label": "Compare at Price",
-          "default": "₹299"
-        },
-        {
-          "type": "text",
-          "id": "savings_tag",
-          "label": "Savings Tag",
-          "default": "33% off"
-        }
+        { "type": "text", "id": "title", "label": "Slide Title", "default": "Single bottle" },
+        { "type": "product_list", "id": "products_included", "label": "Products in this slide", "info": "Price is read live from the first product. Images come from all picked products. Use the overrides below only if no product is selected." },
+        { "type": "header", "content": "Price Overrides (used only when no product is selected above)" },
+        { "type": "text", "id": "price", "label": "Price override", "info": "e.g. ₹200. Ignored when a product is selected above." },
+        { "type": "text", "id": "compare_price", "label": "Compare-at override", "info": "Ignored when a product is selected above." },
+        { "type": "text", "id": "savings_tag", "label": "Savings tag override", "default": "33% off", "info": "Auto-calculated when a product is selected. Set manually for bundle slides with no single product." }
       ]
     }
   ],
@@ -301,57 +230,12 @@
     {
       "name": "Hero",
       "blocks": [
-        {
-          "type": "promise_badge",
-          "settings": {
-            "icon": "leaf",
-            "title": "Plant\npowered",
-            "mobile_title": "Plant powered"
-          }
-        },
-        {
-          "type": "promise_badge",
-          "settings": {
-            "icon": "shield",
-            "title": "Safe for\nkids & pets",
-            "mobile_title": "Kids & pet safe"
-          }
-        },
-        {
-          "type": "promise_badge",
-          "settings": {
-            "icon": "zero",
-            "title": "Zero harsh\nchemicals",
-            "mobile_title": "Zero harsh chem"
-          }
-        },
-        {
-          "type": "hero_slide",
-          "settings": {
-            "title": "Single bottle",
-            "price": "₹200",
-            "compare_price": "₹299",
-            "savings_tag": "33% off"
-          }
-        },
-        {
-          "type": "hero_slide",
-          "settings": {
-            "title": "Any 2 products",
-            "price": "₹349",
-            "compare_price": "₹598",
-            "savings_tag": "Save ₹249"
-          }
-        },
-        {
-          "type": "hero_slide",
-          "settings": {
-            "title": "Any 3 products",
-            "price": "₹499",
-            "compare_price": "₹897",
-            "savings_tag": "Save ₹398"
-          }
-        }
+        { "type": "promise_badge", "settings": { "icon": "leaf", "title": "Plant\npowered", "mobile_title": "Plant powered" } },
+        { "type": "promise_badge", "settings": { "icon": "shield", "title": "Safe for\nkids & pets", "mobile_title": "Kids & pet safe" } },
+        { "type": "promise_badge", "settings": { "icon": "zero", "title": "Zero harsh\nchemicals", "mobile_title": "Zero harsh chem" } },
+        { "type": "hero_slide", "settings": { "title": "Single bottle", "savings_tag": "33% off" } },
+        { "type": "hero_slide", "settings": { "title": "Any 2 products", "savings_tag": "Save ₹249" } },
+        { "type": "hero_slide", "settings": { "title": "Any 3 products", "savings_tag": "Save ₹398" } }
       ]
     }
   ]
