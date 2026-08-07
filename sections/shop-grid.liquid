@@ -27,10 +27,10 @@
     </div>
 
     <div class="shelf">
-      {%- assign collection = section.settings.collection -%}
+      {%- assign selected_collection = collections[section.settings.collection] -%}
       
-      {%- if collection != blank and collection.products_count > 0 -%}
-        {%- for product in collection.products limit: section.settings.products_to_show -%}
+      {%- if selected_collection != blank and selected_collection.products.size > 0 -%}
+        {%- for product in selected_collection.products limit: section.settings.products_to_show -%}
           {%- liquid
              assign animation_delay = forloop.index0 | modulo: 4
              assign delay_class = ''
