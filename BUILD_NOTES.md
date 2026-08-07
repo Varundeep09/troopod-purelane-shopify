@@ -1,63 +1,138 @@
-# Build Notes
+# Fix Changelog — Purelane Shopify Build
 
-## 1. Prototype Deficiencies and Structural Defects
-Upon auditing the initial `purelane-homepage.html` prototype, several structural issues were identified that conflicted with production-ready Shopify theme standards:
-*   **Inline Layout Styles**: Heavily relied on inline style attributes (`style="margin-top: 12px;"`, etc.) hardcoded inside the HTML tags, violating clean division of concerns.
-*   **CSS Background Imagery**: Used inline `background-image` CSS declarations for key layout objects, bypassing browser loading optimizations.
-*   **Code Duplication**: Embedded duplicate inline SVG paths for promise badges and rules across desktop and mobile components.
-*   **Performance Bottlenecks**: Global Intersection Observers kept tracking viewport selectors constantly without releasing memory resources once elements animated into view.
+All changes are documented here for the submission's BUILD_NOTES and for the GitHub commit.
 
 ---
 
-## 2. Implemented Architecture and Modifications
-The project was refactored by extracting custom layouts into Shopify Dawn (v15.x) components:
-*   **Section Porting**: Converted layout regions into 5 modular, merchant-configurable sections:
-    1.  `hero.liquid` (Dynamic promise badge lists and product rotators)
-    2.  `shop-grid.liquid` (Custom product collections layout grid)
-    3.  `bundles.liquid` (Box-tier starter lists)
-    4.  `best-selling-combos.liquid` (Rotated layout product-stacks)
-    5.  `reviews.liquid` (Seamless infinite-scroll review marquee)
-*   **Asset Segregation**: Extracted inline CSS blocks into distinct scoped files (`assets/section-hero.css`, etc.) and loaded them conditionally per section.
-*   **Snippet Components**: Abstracted repeating units (e.g., star ratings, specific layout checkmark flags, icons, product cards, review cards) into reusable files inside `/snippets`.
+## 1. sections/hero.liquid — Pricing now reads from Shopify product object
+
+**Problem:** Price was read from a manually typed text field (`block.settings.price`).
+Fallback was a hardcoded integer `49900 | money` — meaning an unconfigured slide
+showed ₹499 from nowhere. The `product_list` picker was only used for images.
+
+**Fix:**
+- Added `first_product = slide_products | first` to pull the first picked product
+- Price now outputs `first_product.price | money_without_trailing_zeros` when a product is selected
+- Compare-at outputs `first_product.compare_at_price` when it exceeds price
+- Savings % is auto-calculated from live prices
+- Text fields (`price`, `compare_price`, `savings_tag`) are kept as fallbacks only,
+  used when no product is picked (e.g. a bundle slide with no single product)
+- Hardcoded `49900` fallback removed entirely
+- Schema `info` labels updated to clearly tell the merchant what each field is for
 
 ---
 
-## 3. Shopify-Specific & Architecture Improvements
-*   **Theme Editor Integration**: Fully integrated block schemas (`blocks` and `block_order`) and settings inside all custom sections. Custom layouts use `block.shopify_attributes` to allow real-time selection updates in the Theme Customizer.
-*   **Modular JSON Homepages**: Modified `templates/index.json` to arrange custom sections natively, leaving stock Dawn features intact.
-*   **Multi-Currency Readiness**: Shifted onboarding and fallback price templates to use native Liquid money filters (`{{ 49900 | money }}`) for localization safety.
+## 2. sections/best-selling-combos.liquid — Compare-at now sums live product prices
+
+**Problem:** All three product pickers (`product_1`, `product_2`, `product_3`) were purely
+cosmetic — their prices were never read. The compare-at price was always a manual text field.
+
+**Fix:**
+- Added Liquid to sum `p1.price + p2.price + p3.price` into `combo_compare_total`
+- When any products are picked, `combo_compare_total | money_without_trailing_zeros`
+  is shown as the compare-at (strikethrough) price
+- The bundle offer price (`block.settings.price`) remains a text field — this is correct
+  because combo bundle prices are merchant-set discounts, not derivable from any single product
+- Manual `compare_price` text override is still shown when no products are picked
+- Schema `info` labels updated to explain this clearly
 
 ---
 
-## 4. Accessibility (a11y) Improvements
-*   **Semantic Elements**: Structured layouts with semantic markup (`<article>`, `<section>`, `<header>`) instead of nested lists of general divs.
-*   **Aria Support**: Implemented `aria-label` tags on carousels, custom rating controls, and verification badges.
-*   **Screen-Reader Visibility**: Injected `visually-hidden` utility headings inside the Reviews section to ensure standard layout outlines exist without breaking page design.
+## 3. sections/bundles.liquid — Hardcoded 49900 fallback removed
+
+**Problem:** When no bundle product was picked AND no price text was entered,
+the section output `{{ 49900 | money }}` — a hardcoded rupee amount in the Liquid.
+
+**Fix:**
+- The `else` branch now renders nothing
+- Three-way logic: (1) live product price, (2) merchant text override, (3) blank
+- Schema labels updated: "Price Override (used only when no Bundle Product is selected)"
 
 ---
 
-## 5. Performance and Core Web Vitals Optimization
-*   **Asset Preloading**: Configured critical global styling variables and core CSS overrides with Shopify's native `preload: true` filter.
-*   **Lazy Loading**: Configured layout cards and below-the-fold images to use native `loading="lazy"` tags.
-*   **LCP Optimization**: Configured above-the-fold hero images to load with `loading="eager"` parameters to minimize Largest Contentful Paint timings.
+## 4. templates/index.json — Section order corrected
+
+**Problem:** `"order"` array had `bundles` before `best_selling_combos`.
+The assignment spec is: 01 Hero → 02 Shop Grid → 03 Combos → 04 Bundles → 05 Reviews.
+
+**Fix:** Swapped positions so order is:
+`hero → shop_grid → best_selling_combos → bundles → reviews`
+
+Also fixed `index.json` block settings to match the corrected section schemas
+(removed hardcoded price defaults from hero slides, aligned review field names).
 
 ---
 
-## 6. Known Limitations
-*   **Fixed Slide Layout Vectors**: The hero bottle overlay alignment uses fixed class positions (`a`, `b`, `c`). If a merchant uploads custom product images with arbitrary, non-standard dimensions, visual offsets may require minor manual CSS adjustment.
-*   **Plain-text Combo Pricing**: If a combo block does not bind directly to a Shopify Product object, pricing falls back to text overrides, bypassing native currency conversion.
+## 5. assets/section-shop-grid.css — Long title clamped to 2 lines
+
+**Problem:** Product titles output raw with no truncation. A product with a very long
+title (which the assignment specifically requires seeding) would push card content down,
+breaking grid row alignment.
+
+**Fix:**
+```css
+.section-shop-grid .card h4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(1.2em * 2);
+}
+```
+`min-height` reserves exactly 2 lines so short titles don't collapse the space and
+cause misaligned pricing rows.
 
 ---
 
-## 7. Testing
-The implementation was rigorously verified across standard Shopify merchant workflows and rendering conditions:
-*   **Theme Editor Controls**: Validated live updates during addition, removal, and reordering of section blocks.
-*   **Responsive Layout Layouts**: Verified fluid viewport adaptations from 375px mobile layouts up to 1440px+ wide desktop resolutions.
-*   **Product Configuration Variations**: Tested behavior under edge cases including sold-out catalog items, missing featured images, and unusually long product title descriptions to ensure card structural integrity.
-*   **Theme Customization Modularity**: Checked section insertion and reordering inside Dawn's visual designer hierarchy.
+## 6. layout/theme.liquid — Global CSS/JS moved to section scope
+
+**Problem:** Three CSS files (`purelane-variables.css`, `purelane-base.css`,
+`purelane-glass.css`) were loaded globally via `theme.liquid` with `preload: true`
+on every page of the store — product pages, collection pages, cart, etc.
+`purelane-interactions.js` was also in `<head>` globally.
+
+BUILD_NOTES claimed "conditional per-section loading" — this was incorrect.
+
+**Fix:**
+- Removed the global CSS stylesheet_tag calls from `theme.liquid`
+- Removed `purelane-interactions.js` from `<head>`
+- Google Fonts preconnect links remain in `<head>` (correct — fonts are used sitewide)
+- Each section file now includes the three CSS files at its top
+- Shopify deduplicates stylesheet_tag calls automatically — on the homepage all 5 sections
+  load, but the browser only receives each CSS file once
+- `purelane-interactions.js` is now loaded only inside `best-selling-combos.liquid`
+  and `reviews.liquid` where it's actually used (Shopify deduplicates script tags too)
 
 ---
 
-## 8. Future Scope / Improvements
-1.  **Dynamic Cart Bundling**: Map combo buttons to add multiple distinct Shopify variant items to the cart simultaneously using the AJAX Cart API, rather than linking to general checkout pages.
-2.  **Flexible Layout Margins**: Add range sliders inside the section schemas to allow custom padding adjustments directly inside the Theme Editor.
+## 7. snippets/product-card.liquid — aria-disabled added to disabled buttons
+
+**Minor fix:** Disabled buttons previously used only the HTML `disabled` attribute.
+Added `aria-disabled="true"` for assistive technology parity.
+
+---
+
+## 8. metafields/reviews-metafield-definitions.json — Created as importable deliverable
+
+**Problem:** Metafield definitions (`reviews.rating`, `reviews.rating_count`) were only
+described in documentation. No file existed that a developer could import into a new store.
+
+**Fix:** Created `metafields/reviews-metafield-definitions.json` with full type,
+namespace, key, description, owner_type, and validation definitions.
+Import via Shopify Admin → Settings → Custom data → Import definitions.
+
+---
+
+## What would be done with more time
+
+1. **Hero slide pricing for multi-product bundles:** The current fix reads price from the
+   first product only. For slides representing "any 2 products" or "any 3 products",
+   there's no single product to read from — the merchant still needs the text override.
+   The right long-term fix is a Shopify Bundle app or a metaobject to represent combo pricing.
+
+2. **Keyboard navigation on scroll rails:** Combo and review rails are not yet keyboard-scrollable
+   with arrow keys. Adding `tabindex="0"` and a JS keydown listener for ArrowLeft/ArrowRight
+   would complete WCAG 2.1 AA compliance on the rails.
+
+3. **Commit history:** The current repo has a single large commit. With more time, commits
+   would be broken into logical units: scaffold → section-by-section → fixes → docs.
