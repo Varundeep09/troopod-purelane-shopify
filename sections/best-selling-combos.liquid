@@ -37,7 +37,12 @@
       {%- for block in section.blocks -%}
         {%- liquid
           assign is_hero  = block.settings.is_hero
-          assign has_flag = block.settings.flag_label != blank
+
+          assign has_flag = false
+          if block.settings.flag_label != blank
+            assign has_flag = true
+          endif
+
           assign p1       = block.settings.product_1
           assign p2       = block.settings.product_2
           assign p3       = block.settings.product_3
@@ -126,9 +131,20 @@
               - Saving label: merchant text (or auto-calculate if both prices available)
             {%- endcomment -%}
             {%- liquid
-              assign show_price         = block.settings.price != blank
-              assign show_compare_price = block.settings.compare_price != blank or has_live_products
-              assign show_saving        = block.settings.saving_label != blank
+              assign show_price = false
+              if block.settings.price != blank
+                assign show_price = true
+              endif
+
+              assign show_compare_price = false
+              if block.settings.compare_price != blank or has_live_products
+                assign show_compare_price = true
+              endif
+
+              assign show_saving = false
+              if block.settings.saving_label != blank
+                assign show_saving = true
+              endif
             -%}
 
             {%- if show_price or show_compare_price -%}
@@ -207,7 +223,7 @@
         { "type": "text", "id": "product_count_label", "label": "Product count label", "default": "3 products" },
         { "type": "textarea", "id": "description", "label": "Description", "default": "Everything for a sparkling kitchen, no need to pick separately." },
         { "type": "text", "id": "savings_badge", "label": "Savings badge", "info": "e.g. \"You save ₹398\"", "default": "You save ₹398" },
-        { "type": "text", "id": "flag_label", "label": "Flag label (optional)", "info": "e.g. \"Most popular\". Leave blank to hide.", "default": "" },
+        { "type": "text", "id": "flag_label", "label": "Flag label (optional)", "info": "e.g. \"Most popular\". Leave blank to hide." },
         { "type": "checkbox", "id": "is_hero", "label": "Highlight as hero combo", "default": false, "info": "Adds gold border and uses primary button style." },
         { "type": "header", "content": "Pricing" },
         { "type": "text", "id": "price", "label": "Bundle offer price", "default": "₹499", "info": "The discounted bundle price shown to customers." },
