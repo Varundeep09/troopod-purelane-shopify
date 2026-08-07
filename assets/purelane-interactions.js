@@ -73,4 +73,18 @@ document.addEventListener('DOMContentLoaded', function () {
       rio.observe(rot);
     }
   }
+
+  /* ---------- keyboard navigation for scroll rails ---------- */
+  var rails = document.querySelectorAll('[tabindex=\"0\"]');
+  rails.forEach(function (rail) {
+    rail.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        rail.scrollBy({ left: -300, behavior: 'smooth' });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        rail.scrollBy({ left: 300, behavior: 'smooth' });
+      }
+    });
+  });
 });
