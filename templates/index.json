@@ -5,64 +5,30 @@
       "blocks": {
         "badge_1": {
           "type": "promise_badge",
-          "settings": {
-            "icon": "leaf",
-            "title": "Plant\npowered",
-            "mobile_title": "Plant powered"
-          }
+          "settings": { "icon": "leaf", "title": "Plant\npowered", "mobile_title": "Plant powered" }
         },
         "badge_2": {
           "type": "promise_badge",
-          "settings": {
-            "icon": "shield",
-            "title": "Safe for\nkids & pets",
-            "mobile_title": "Kids & pet safe"
-          }
+          "settings": { "icon": "shield", "title": "Safe for\nkids & pets", "mobile_title": "Kids & pet safe" }
         },
         "badge_3": {
           "type": "promise_badge",
-          "settings": {
-            "icon": "zero",
-            "title": "Zero harsh\nchemicals",
-            "mobile_title": "Zero harsh chem"
-          }
+          "settings": { "icon": "zero", "title": "Zero harsh\nchemicals", "mobile_title": "Zero harsh chem" }
         },
         "slide_1": {
           "type": "hero_slide",
-          "settings": {
-            "title": "Single bottle",
-            "price": "₹200",
-            "compare_price": "₹299",
-            "savings_tag": "33% off"
-          }
+          "settings": { "title": "Single bottle", "savings_tag": "33% off" }
         },
         "slide_2": {
           "type": "hero_slide",
-          "settings": {
-            "title": "Any 2 products",
-            "price": "₹349",
-            "compare_price": "₹598",
-            "savings_tag": "Save ₹249"
-          }
+          "settings": { "title": "Any 2 products", "savings_tag": "Save ₹249" }
         },
         "slide_3": {
           "type": "hero_slide",
-          "settings": {
-            "title": "Any 3 products",
-            "price": "₹499",
-            "compare_price": "₹897",
-            "savings_tag": "Save ₹398"
-          }
+          "settings": { "title": "Any 3 products", "savings_tag": "Save ₹398" }
         }
       },
-      "block_order": [
-        "badge_1",
-        "badge_2",
-        "badge_3",
-        "slide_1",
-        "slide_2",
-        "slide_3"
-      ],
+      "block_order": ["badge_1", "badge_2", "badge_3", "slide_1", "slide_2", "slide_3"],
       "settings": {
         "heading": "Clean\nThat",
         "heading_highlight": "Lasts",
@@ -79,44 +45,6 @@
         "products_to_show": 4
       }
     },
-    "bundles": {
-      "type": "bundles",
-      "blocks": {
-        "bundle_1": {
-          "type": "bundle",
-          "settings": {
-            "tag": "Starter",
-            "qty_number": "2",
-            "highlight": false
-          }
-        },
-        "bundle_2": {
-          "type": "bundle",
-          "settings": {
-            "tag": "Most popular",
-            "qty_number": "3",
-            "highlight": true
-          }
-        },
-        "bundle_3": {
-          "type": "bundle",
-          "settings": {
-            "tag": "Whole home",
-            "qty_number": "5",
-            "highlight": false
-          }
-        }
-      },
-      "block_order": [
-        "bundle_1",
-        "bundle_2",
-        "bundle_3"
-      ],
-      "settings": {
-        "eyebrow_text": "Build your bundle",
-        "heading": "One box. Every room."
-      }
-    },
     "best_selling_combos": {
       "type": "best-selling-combos",
       "blocks": {
@@ -127,7 +55,10 @@
             "product_count_label": "3 products",
             "savings_badge": "You save ₹398",
             "flag_label": "Most popular",
-            "highlight": true
+            "is_hero": true,
+            "price": "₹499",
+            "saving_label": "Save ₹398",
+            "cta_label": "Shop bundle"
           }
         },
         "combo_2": {
@@ -136,16 +67,44 @@
             "title": "Bathroom essentials",
             "product_count_label": "3 products",
             "savings_badge": "You save ₹250",
-            "flag_label": "",
-            "highlight": false
+            "price": "₹499",
+            "saving_label": "Save ₹250",
+            "cta_label": "Shop bundle"
           }
         }
       },
-      "block_order": [
-        "combo_1",
-        "combo_2"
-      ],
-      "settings": {}
+      "block_order": ["combo_1", "combo_2"],
+      "settings": {
+        "eyebrow": "Pre-built to save you money",
+        "heading": "Best selling combos",
+        "subheading": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
+        "show_swipe_cue": true,
+        "swipe_cue_text": "Swipe for more combos",
+        "rail_note": "Tapping \"Shop bundle\" opens the bundle picker with these products already added. You can still swap anything before you pay."
+      }
+    },
+    "bundles": {
+      "type": "bundles",
+      "blocks": {
+        "bundle_1": {
+          "type": "bundle",
+          "settings": { "tag": "Starter", "qty_number": "2", "highlight": false }
+        },
+        "bundle_2": {
+          "type": "bundle",
+          "settings": { "tag": "Most popular", "qty_number": "3", "highlight": true }
+        },
+        "bundle_3": {
+          "type": "bundle",
+          "settings": { "tag": "Whole home", "qty_number": "5", "highlight": false }
+        }
+      },
+      "block_order": ["bundle_1", "bundle_2", "bundle_3"],
+      "settings": {
+        "eyebrow_text": "Build your bundle",
+        "heading": "One box. Every room.",
+        "description": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+      }
     },
     "reviews": {
       "type": "reviews",
@@ -153,47 +112,48 @@
         "review_1": {
           "type": "review",
           "settings": {
-            "author_name": "Anita",
-            "title": "Works like a charm",
-            "body": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better.",
-            "verified": true
+            "customer_name": "Anita",
+            "review_title": "Works like a charm",
+            "review_body": "Finally an eco option that cleans as well as the chemical detergent I used for years, and it smells better.",
+            "verified_badge": true,
+            "rating": 5
           }
         },
         "review_2": {
           "type": "review",
           "settings": {
-            "author_name": "Priya",
-            "title": "Best dishwash ever",
-            "body": "Our old dishwash left my help with dry, cracked skin. That stopped completely after we switched.",
-            "verified": true
+            "customer_name": "Priya",
+            "review_title": "Best dishwash ever",
+            "review_body": "Our old dishwash left my help with dry, cracked skin. That stopped completely after we switched.",
+            "verified_badge": true,
+            "rating": 5
           }
         },
         "review_3": {
           "type": "review",
           "settings": {
-            "author_name": "Sunita",
-            "title": "Great product, great packaging",
-            "body": "Very soft on hands with a lovely fragrance, and it feels good to be using far less plastic.",
-            "verified": true
+            "customer_name": "Sunita",
+            "review_title": "Great product, great packaging",
+            "review_body": "Very soft on hands with a lovely fragrance, and it feels good to be using far less plastic.",
+            "verified_badge": true,
+            "rating": 5
           }
         }
       },
-      "block_order": [
-        "review_1",
-        "review_2",
-        "review_3"
-      ],
+      "block_order": ["review_1", "review_2", "review_3"],
       "settings": {
-        "eyebrow_text": "That's what they said",
-        "aggregate_rating": "<b>4.8</b> from 8,000+ reviews"
+        "kicker": "That's what they said",
+        "summary_text": "4.8",
+        "secondary_summary_text": "from 8,000+ reviews",
+        "show_summary_stars": true
       }
     }
   },
   "order": [
     "hero",
     "shop_grid",
-    "bundles",
     "best_selling_combos",
+    "bundles",
     "reviews"
   ]
 }

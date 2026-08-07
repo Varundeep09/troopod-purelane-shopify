@@ -1,0 +1,22 @@
+[
+  {
+    "namespace": "reviews",
+    "key": "rating",
+    "name": "Product Rating",
+    "description": "Average star rating for this product. Used by product-card.liquid to display star scores in the shop grid.",
+    "type": "rating",
+    "owner_type": "PRODUCT",
+    "validations": [
+      { "name": "min", "value": "1.0" },
+      { "name": "max", "value": "5.0" }
+    ]
+  },
+  {
+    "namespace": "reviews",
+    "key": "rating_count",
+    "name": "Review Count",
+    "description": "Total number of reviews for this product. Displayed alongside the rating in the shop grid card.",
+    "type": "number_integer",
+    "owner_type": "PRODUCT"
+  }
+]

@@ -1,38 +1,32 @@
 /*
   section-shop-grid.css
   Extracted from purelane-homepage.html for the Shop Grid section only.
+  FIX: Added title line-clamp to prevent uneven card heights on long product names.
 */
-
 .section-shop-grid .panel-head .d2 {
   margin-top: 12px;
 }
-
 .section-shop-grid .panel-head .lede {
   margin: 14px auto 0;
 }
-
 .section-shop-grid .panel-foot {
   text-align: center;
   margin-top: 36px;
 }
-
 .section-shop-grid .shelf {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, 1fr);
 }
-
 .section-shop-grid .card {
   padding: 16px;
   display: flex;
   flex-direction: column;
   transition: 0.4s var(--ease);
 }
-
 .section-shop-grid .card:hover {
   transform: translateY(-5px);
 }
-
 .section-shop-grid .card .shot {
   height: 150px;
   border-radius: 14px;
@@ -44,16 +38,13 @@
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(236, 230, 247, 0.42));
   border: 1px solid rgba(75, 58, 143, 0.1);
 }
-
 .section-shop-grid .card .shot svg {
   height: 122px;
   width: auto;
 }
-
 .section-shop-grid .card .shot .pimg {
   filter: drop-shadow(0 8px 13px rgba(0, 74, 66, 0.13));
 }
-
 .section-shop-grid .card .pill {
   position: absolute;
   top: 9px;
@@ -69,6 +60,7 @@
   color: #4f7d10;
 }
 
+/* FIX: Clamp title to 2 lines so cards stay the same height regardless of title length */
 .section-shop-grid .card h4 {
   font-family: "Outfit", sans-serif;
   font-size: 13.5px;
@@ -78,6 +70,12 @@
   color: var(--surface);
   line-height: 1.2;
   margin-bottom: 7px;
+  /* Line clamp — limits to 2 lines, truncates with ellipsis */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(1.2em * 2); /* Reserve exactly 2 lines so short titles don't collapse card */
 }
 
 .section-shop-grid .card .rate {
@@ -88,12 +86,10 @@
   align-items: center;
   gap: 5px;
 }
-
 .section-shop-grid .card .rate b {
   color: var(--accent);
   font-weight: 700;
 }
-
 .section-shop-grid .card .pr {
   margin-top: auto;
   display: flex;
@@ -101,19 +97,16 @@
   gap: 8px;
   margin-bottom: 12px;
 }
-
 .section-shop-grid .card .pr strong {
   font-family: "Outfit", sans-serif;
   font-size: 18px;
   color: var(--surface);
   font-weight: 700;
 }
-
 .section-shop-grid .card .pr s {
   font-size: 12px;
   color: var(--paper-3);
 }
-
 .section-shop-grid .card .pr em {
   font-style: normal;
   font-size: 10px;
@@ -121,23 +114,19 @@
   letter-spacing: 0.08em;
   color: var(--accent);
 }
-
 .section-shop-grid .card .btn {
   width: 100%;
   justify-content: center;
 }
-
 @media (min-width: 860px) {
   .section-shop-grid .shelf {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-
 @media (max-width: 760px) {
   .section-shop-grid .card .shot {
     height: 126px;
   }
-
   .section-shop-grid .card .shot .pimg {
     height: 108px;
   }
